@@ -1,5 +1,21 @@
 # Changelog — Diego's Pizza
 
+## [29-11-2026] — Cajero también edita el stock en línea (v4.10.2)
+
+### Cambio
+El usuario pidió que el **cajero** también pueda modificar el stock. Ahora el campo **Stock** de la lista de Productos es editable por **admin y cajero** (antes solo admin).
+
+### Alcance exacto
+- ✅ Cajero **edita el stock en línea** (igual que el admin).
+- ❌ El **formulario completo** de producto (nombre, precio, ingredientes, crear/eliminar) sigue siendo **exclusivo de admin** — el cajero solo puede: ver la lista, ocultar/mostrar productos, y ajustar stock.
+
+### Puntos de Restauración
+- Tag: `pre-stock-cajero` (commit `c1557af`)
+- Deploy: commit `c66ac68`
+
+### Verificado en producción
+- Panel carga (200), 0 errores en logs ✓
+
 ## [29-11-2026] — Stock editable en línea desde la lista de productos (v4.10.1)
 
 ### Mejora pedida por el usuario
