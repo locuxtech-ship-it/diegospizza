@@ -10,6 +10,7 @@ use Filament\Actions\EditAction;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\TextInputColumn;
 use Filament\Tables\Grouping\Group;
 use Filament\Tables\Table;
 
@@ -37,17 +38,26 @@ class ProductosTable
                     ->numeric()
                     ->sortable()
                     ->prefix('$'),
-                TextColumn::make('stock')
+                TextInputColumn::make('stock')
                     ->label('Stock')
-                    ->badge()
-                    ->formatStateUsing(fn ($state) => $state === null ? '—' : (string) $state)
-                    ->color(fn ($state) => match (true) {
-                        $state === null => 'gray',
-                        $state <= 0 => 'danger',
-                        $state <= 5 => 'warning',
-                        default => 'success',
-                    })
-                    ->alignCenter(),
+                    ->type('number')
+                    ->step(1)
+                    ->inputMode('numeric')
+                    ->placeholder('—')
+                    ->alignCenter()
+                    ->width(100)
+                    ->rules(['integer', 'min:0'])
+                    ->tooltip('Vacío = sin control de stock. En 0 se marca AGOTADO en el menú.')
+                    ->disabled(fn () => !auth()->user()?->isAdmin())
+                    ->extraInputAttributes(fn ($state): array => [
+                        'style' => 'font-weight: 600; text-align: center; color: '
+                            . match (true) {
+                                $state === null || $state === '' => '#9ca3af',
+                                (int) $state <= 0 => '#dc2626',
+                                (int) $state <= 5 => '#d97706',
+                                default => '#16a34a',
+                            } . ';',
+                    ]),
                 IconColumn::make('disponible')
                     ->label('Activo')
                     ->boolean()
