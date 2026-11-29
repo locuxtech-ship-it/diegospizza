@@ -24,14 +24,20 @@ class StockService
             return;
         }
 
+        // La columna `stock` es UNSIGNED: restar por debajo de 0 lanza un
+        // error SQL que revierte el pedido entero (y no imprime la comanda).
+        // Por eso NUNCA se descuenta de más:
+        //  1) si hay stock suficiente, se descuenta normalmente;
         Producto::where('id', $producto->id)
             ->whereNotNull('stock')
+            ->where('stock', '>=', $cantidad)
             ->decrement('stock', $cantidad);
 
-        // Nunca deja stock negativo (por redondeos o concurrencia)
+        //  2) si queda poco (0 < stock < cantidad), se deja en 0 (agotado).
         Producto::where('id', $producto->id)
             ->whereNotNull('stock')
-            ->where('stock', '<', 0)
+            ->where('stock', '>', 0)
+            ->where('stock', '<', $cantidad)
             ->update(['stock' => 0]);
     }
 

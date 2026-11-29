@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Services\StockService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Log;
 
 class PedidoProducto extends Model
 {
@@ -37,9 +38,18 @@ class PedidoProducto extends Model
         // Al entrar un producto a un pedido se descuenta su stock (los
         // productos sin control de stock — stock NULL — no se tocan).
         static::created(function (self $pp) {
-            $producto = $pp->producto;
-            if ($producto) {
-                StockService::descontar($producto, (int) $pp->cantidad);
+            try {
+                $producto = $pp->producto;
+                if ($producto) {
+                    StockService::descontar($producto, (int) $pp->cantidad);
+                }
+            } catch (\Throwable $e) {
+                // El stock NUNCA debe bloquear la creación del pedido (ni la
+                // impresión de la comanda). Se registra y el pedido sigue.
+                Log::error('Stock: no se pudo descontar (el pedido sigue en pie)', [
+                    'producto_id' => $pp->producto_id,
+                    'error' => $e->getMessage(),
+                ]);
             }
         });
 
@@ -47,14 +57,21 @@ class PedidoProducto extends Model
         // Si el pedido ya está cancelado, la cancelación ya repuso el stock
         // (hook de Pedido), así que aquí se salta para no duplicar.
         static::deleted(function (self $pp) {
-            $pedido = $pp->pedido;
-            if ($pedido && $pedido->estado === 'cancelado') {
-                return;
-            }
+            try {
+                $pedido = $pp->pedido;
+                if ($pedido && $pedido->estado === 'cancelado') {
+                    return;
+                }
 
-            $producto = $pp->producto;
-            if ($producto) {
-                StockService::reponer($producto, (int) $pp->cantidad);
+                $producto = $pp->producto;
+                if ($producto) {
+                    StockService::reponer($producto, (int) $pp->cantidad);
+                }
+            } catch (\Throwable $e) {
+                Log::error('Stock: no se pudo reponer', [
+                    'producto_id' => $pp->producto_id,
+                    'error' => $e->getMessage(),
+                ]);
             }
         });
     }

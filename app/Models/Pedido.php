@@ -85,7 +85,15 @@ class Pedido extends Model
             // Al cancelar un pedido se repone el stock de sus productos
             // (solo en la transición a cancelado, no en ediciones posteriores).
             if ($pedido->estado === 'cancelado' && $pedido->getOriginal('estado') !== 'cancelado') {
-                \App\Services\StockService::reponerPedido($pedido);
+                try {
+                    \App\Services\StockService::reponerPedido($pedido);
+                } catch (\Throwable $e) {
+                    // Nunca bloquear la cancelación por un fallo de stock.
+                    Log::error('Stock: no se pudo reponer al cancelar', [
+                        'pedido_id' => $pedido->id,
+                        'error' => $e->getMessage(),
+                    ]);
+                }
             }
         });
 
