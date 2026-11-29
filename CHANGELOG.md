@@ -1,5 +1,31 @@
 # Changelog — Diego's Pizza
 
+## [29-11-2026] — Fix crítico: stock UNSIGNED revertía pedidos y no imprimía la comanda (v4.10.3)
+
+### Bug reportado
+"El pedido #3 de hoy se registró desde el PDV pero no salió la comanda". Al revisar: **el pedido nunca se guardó** (se revertía en cada intento).
+
+### Causa raíz
+La columna `productos.stock` es **`UNSIGNED`** y `StockService::descontar()` hacía `stock = stock - 1` sin verificar. Al vender un producto que ya estaba en **stock 0**, la resta `0 - 1` lanzaba:
+`SQLSTATE[22003]: BIGINT UNSIGNED value is out of range in 'productos.stock - 1'`
+→ la excepción **revertía la transacción del pedido entero** (no guardaba ni imprimía). El cajero reintentó ~6 veces (evidencia: 6 errores en log + hueco de autoincrement 3631–3636).
+
+### Cambios
+- `StockService::descontar()`: ahora descuenta **solo si hay stock suficiente** (`stock >= cantidad`) y, si queda poco, lo deja en **0** (agotado). Nunca resta por debajo de 0.
+- **Protección extra**: los hooks de stock (`PedidoProducto::created/deleted`, `Pedido::updating` al cancelar) quedaron envueltos en `try/catch` + `Log::error`. Un fallo de stock **nunca más bloquea** la creación/impresión de un pedido (el pedido se guarda igual).
+
+### Nota para el usuario
+El pedido #3 original (18:05–18:11) **no se pudo recuperar** (se revirtió en la BD). Se volvió a registrar correctamente a las 18:18 (id 3637).
+
+### Puntos de Restauración
+- Tag: `pre-fix-stock-underflow` (commit `cf7c0a6`)
+- Deploy: commit `bb0e843`
+
+### Verificado en producción
+- Vender producto en stock 0 → **no lanza error**, stock queda en 0 ✓
+- Pedidos #3 y #4 se guardaron correctamente tras el fix ✓
+- Sin errores nuevos en logs tras el deploy ✓
+
 ## [29-11-2026] — Cajero también edita el stock en línea (v4.10.2)
 
 ### Cambio
