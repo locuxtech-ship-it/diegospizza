@@ -1,5 +1,26 @@
 # Changelog — Diego's Pizza
 
+## [29-11-2026] — Stock editable en línea desde la lista de productos (v4.10.1)
+
+### Mejora pedida por el usuario
+Antes había que entrar producto por producto para poner el stock. Ahora se edita directo en la lista.
+
+### Cambio
+- La columna **"Stock"** en la lista de Productos ahora es un **campo editable en línea** (`TextInputColumn`): escribes el número y se guarda solo.
+- **Vacío = sin control** de stock (se convierte a `NULL`); **0 = agotado**.
+- El número se colorea según el nivel: gris (vacío), 🔴 0, 🟡 1–5, 🟢 6+.
+- **Solo admin** puede editarlo; el cajero la ve deshabilitada.
+- Validación `integer min:0`; tooltip aclaratorio en la cabecera.
+
+### Puntos de Restauración
+- Tag: `pre-stock-inline` (commit `51660a9`)
+- Deploy: commit `ec0ff0d`
+
+### Verificado en producción
+- Menú y panel admin cargan (200) ✓
+- Guardado en línea: `"5"` → `5`, vacío → `NULL` (cast correcto, rollback) ✓
+- 0 errores en logs ✓
+
 ## [29-11-2026] — Inventario simple por producto (v4.10)
 
 ### Necesidad
