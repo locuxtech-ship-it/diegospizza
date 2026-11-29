@@ -1,5 +1,43 @@
 # Changelog — Diego's Pizza
 
+## [29-11-2026] — Inventario simple por producto (v4.10)
+
+### Necesidad
+Hay productos que sí se tienen en stock físico (lasañas, bebidas) y se quiere saber cuántas van quedando a medida que se incluyen en los pedidos; cuando se agotan, que el producto salga marcado como **AGOTADO** en el menú. Los productos "compuestos" (pizzas = harina+agua+…) quedan fuera de este primer paso (recetas = más adelante).
+
+### Decisiones (confirmadas con el usuario)
+- Agotado → **gris con badge "AGOTADO"** y botón deshabilitado.
+- Stock **por producto completo** (no por tamaño/variante).
+- **Solo el número actual** (sin historial de movimientos).
+- Administración en **columna + editar en Productos** (sin pantalla nueva).
+
+### Cómo funciona
+- Campo **`productos.stock`** (entero, nullable): `NULL` = sin control (pizzas, mitades), número = unidades disponibles.
+- **Descuento automático** cuando un producto entra a un pedido (web, PDV manual o edición) — vía evento `created` de `PedidoProducto`.
+- **Reposición automática** cuando el producto sale de un pedido (evento `deleted`) o el pedido se **cancela** (hook de transición a `cancelado` en `Pedido`). El `deleted` salta la reposición si el pedido ya estaba cancelado (evita doble repo).
+- **Nunca baja de 0** (clamp en `StockService`).
+- Los 3 borrados de `pedido_productos` (Comandas + EditPedido) se convirtieron a `delete()` de Eloquent para que el evento `deleted` dispare (el query builder no dispara eventos).
+- **Menú**: tarjeta gris + badge "AGOTADO" + botón deshabilitado.
+- **Checkout**: valida stock antes de crear el pedido (evita vender la última unidad dos veces).
+- **Admin**: campo "Stock disponible" (vacío = sin control) en el form + columna "Stock" con color (🟢/🟡/🔴, `—` sin control) en la lista.
+
+### Archivos
+- Migración `2026_11_29_000000_add_stock_to_productos_table`
+- `Producto` (fillable/cast + accessor `agotado`), `PedidoProducto` (hooks created/deleted), `Pedido` (hook cancelación)
+- Nuevo `App\Services\StockService` (descontar/reponer/reponerPedido)
+- `Comandas`, `EditPedido` (borrados → Eloquent), `Cart` (bloquea agotado), `Checkout` (valida stock)
+- `ProductoForm` (campo), `ProductosTable` (columna), `menu.blade` (gris + AGOTADO)
+
+### Puntos de Restauración
+- Tag: `pre-inventario` (commit `f96801f`)
+- Deploy: commit `a929836`
+
+### Verificado en producción
+- Migración: columna `stock` presente, 68 productos, 0 con stock (todos sin control aún) ✓
+- Ciclo transaccional (rollback): stock 10 → vender 3 → 7 → borrar → 10 ✓
+- Menú: badge "AGOTADO" + botón "Agotado" aparecen al poner stock=0 (prueba revertida, 0 productos con stock al final) ✓
+- Checkout y menú responden sin errores en logs ✓
+
 ## [20-11-2026] — Doble capacidad: cajero que también reparte (v4.9)
 
 ### Necesidad
