@@ -48,7 +48,7 @@ class ProductosTable
                     ->width(100)
                     ->rules(['integer', 'min:0'])
                     ->tooltip('Vacío = sin control de stock. En 0 se marca AGOTADO en el menú.')
-                    ->disabled(fn () => !auth()->user()?->isAdmin())
+                    ->disabled(fn () => !in_array(auth()->user()?->role, ['admin', 'cajero']))
                     ->extraInputAttributes(fn ($state): array => [
                         'style' => 'font-weight: 600; text-align: center; color: '
                             . match (true) {
