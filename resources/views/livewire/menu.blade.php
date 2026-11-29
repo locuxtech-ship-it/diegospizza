@@ -98,12 +98,17 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                     @forelse($categoria->productosDisponibles as $producto)
                         @php $hasVariants = $producto->variants && $producto->variants->isNotEmpty(); @endphp
-                        <div class="bg-white rounded-2xl border border-gray-100 overflow-hidden hover:shadow-lg transition-all duration-200 flex flex-col">
+                        <div class="bg-white rounded-2xl border border-gray-100 overflow-hidden hover:shadow-lg transition-all duration-200 flex flex-col {{ $producto->agotado ? 'opacity-60 grayscale' : '' }}">
                             <div class="h-36 sm:h-40 bg-gray-50 flex items-center justify-center relative overflow-hidden flex-shrink-0">
                                 @if($producto->imagen)
                                     <img src="{{ asset('storage/' . $producto->imagen) }}" alt="{{ $producto->nombre }}" class="w-full h-full object-cover">
                                 @else
                                     <span class="text-6xl">🍕</span>
+                                @endif
+                                @if($producto->agotado)
+                                    <span class="absolute top-3 left-3 font-bold text-xs px-3 py-1 rounded-full bg-red-600 text-white shadow-sm">
+                                        AGOTADO
+                                    </span>
                                 @endif
                                 <span class="absolute top-3 right-3 font-bold text-sm px-3 py-1 rounded-full bg-white shadow-sm" style="color: #FF8D08;">
                                     @if($producto->es_personalizable)
@@ -129,11 +134,11 @@
                                 @else
                                     <div class="flex-1"></div>
                                 @endif
-                                <button @if($hasVariants || $producto->es_personalizable) wire:click="seleccionarProducto({{ $producto->id }})" @else wire:click="$dispatch('productoAgregado', { productoId: {{ $producto->id }} })" @endif
+                                <button @if(!$producto->agotado && ($hasVariants || $producto->es_personalizable)) wire:click="seleccionarProducto({{ $producto->id }})" @elseif(!$producto->agotado) wire:click="$dispatch('productoAgregado', { productoId: {{ $producto->id }} })" @endif
                                     class="mt-3 w-full py-2.5 rounded-xl text-sm font-bold text-white transition-all duration-200 active:scale-95 shadow-sm flex-shrink-0"
-                                    style="background-color: #FF8D08;{{ (!$estaAbierto && !$hasVariants && !$producto->es_personalizable) ? ' opacity: 50%;' : '' }}"
-                                    @if(!$estaAbierto && !$hasVariants && !$producto->es_personalizable) disabled @endif>
-                                    @if($estaAbierto) + Agregar @else ⏰ Cerrado @endif
+                                    style="background-color: {{ $producto->agotado ? '#9ca3af' : '#FF8D08' }};{{ (!$estaAbierto && !$hasVariants && !$producto->es_personalizable && !$producto->agotado) ? ' opacity: 50%;' : '' }}"
+                                    @if($producto->agotado || (!$estaAbierto && !$hasVariants && !$producto->es_personalizable)) disabled @endif>
+                                    @if($producto->agotado) Agotado @elseif($estaAbierto) + Agregar @else ⏰ Cerrado @endif
                                 </button>
                             </div>
                         </div>

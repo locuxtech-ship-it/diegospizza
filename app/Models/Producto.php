@@ -14,6 +14,7 @@ class Producto extends Model
         'slug',
         'descripcion',
         'precio',
+        'stock',
         'imagen',
         'ingredientes',
         'disponible',
@@ -25,9 +26,18 @@ class Producto extends Model
     {
         return [
             'precio' => 'decimal:2',
+            'stock' => 'integer',
             'disponible' => 'boolean',
             'es_personalizable' => 'boolean',
         ];
+    }
+
+    /**
+     * Producto agotado: tiene control de stock (no NULL) y no quedan unidades.
+     */
+    public function getAgotadoAttribute(): bool
+    {
+        return $this->stock !== null && $this->stock <= 0;
     }
 
     public function categoria(): BelongsTo

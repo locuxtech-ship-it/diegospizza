@@ -7,6 +7,7 @@ use App\Models\NegocioSetting;
 use App\Models\Pago;
 use App\Models\Pedido;
 use App\Models\PedidoProducto;
+use App\Models\Producto;
 use App\Models\Punto;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
@@ -148,6 +149,16 @@ class Checkout extends Component
         if (empty($this->items)) {
             session()->flash('error', 'El carrito está vacío');
             return;
+        }
+
+        // Validar stock: si un producto con control de stock ya no alcanza,
+        // se frena el pedido (evita vender la última unidad dos veces).
+        foreach ($this->items as $item) {
+            $producto = Producto::find($item['id']);
+            if ($producto && $producto->stock !== null && $producto->stock < (int) $item['cantidad']) {
+                session()->flash('error', "Lo sentimos, «{$producto->nombre}» está agotado. Ajusta tu pedido.");
+                return;
+            }
         }
 
         $cliente = Cliente::firstOrCreate(

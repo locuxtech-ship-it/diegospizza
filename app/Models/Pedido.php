@@ -81,6 +81,12 @@ class Pedido extends Model
             if ($pedido->estado === 'entregado' && !$pedido->isDirty('entregado_at')) {
                 $pedido->entregado_at = now();
             }
+
+            // Al cancelar un pedido se repone el stock de sus productos
+            // (solo en la transición a cancelado, no en ediciones posteriores).
+            if ($pedido->estado === 'cancelado' && $pedido->getOriginal('estado') !== 'cancelado') {
+                \App\Services\StockService::reponerPedido($pedido);
+            }
         });
 
         static::saved(function ($pedido) {

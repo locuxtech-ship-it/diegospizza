@@ -34,6 +34,13 @@ class ProductoForm
                     ->prefix('$')
                     ->required()
                     ->numeric(),
+                TextInput::make('stock')
+                    ->label('Stock disponible')
+                    ->numeric()
+                    ->minValue(0)
+                    ->nullable()
+                    ->helperText('Deja vacío para productos sin control (pizzas, mitades). Si llega a 0 se marcará AGOTADO en el menú.')
+                    ->dehydrateStateUsing(fn ($state) => ($state === '' || $state === null) ? null : (int) $state),
                 FileUpload::make('imagen')
                     ->label('Imagen')
                     ->image()

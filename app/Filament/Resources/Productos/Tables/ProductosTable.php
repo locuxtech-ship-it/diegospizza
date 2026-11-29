@@ -37,6 +37,17 @@ class ProductosTable
                     ->numeric()
                     ->sortable()
                     ->prefix('$'),
+                TextColumn::make('stock')
+                    ->label('Stock')
+                    ->badge()
+                    ->formatStateUsing(fn ($state) => $state === null ? '—' : (string) $state)
+                    ->color(fn ($state) => match (true) {
+                        $state === null => 'gray',
+                        $state <= 0 => 'danger',
+                        $state <= 5 => 'warning',
+                        default => 'success',
+                    })
+                    ->alignCenter(),
                 IconColumn::make('disponible')
                     ->label('Activo')
                     ->boolean()

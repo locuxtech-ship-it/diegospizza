@@ -49,6 +49,13 @@ class Cart extends Component
     {
         $producto = Producto::findOrFail($productoId);
 
+        // Defensa en profundidad: el menú ya deshabilita el botón de productos
+        // agotados; aquí se evita agregar uno que se agotó en el ínterin.
+        if ($producto->agotado) {
+            $this->dispatch('carritoActualizado');
+            return;
+        }
+
         $key = $variantId ? $productoId . '_' . $variantId : (string) $productoId;
         if ($mitades) {
             $key .= '_' . md5(json_encode($mitades));

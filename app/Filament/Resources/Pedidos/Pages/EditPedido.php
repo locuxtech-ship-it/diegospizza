@@ -354,7 +354,9 @@ class EditPedido extends EditRecord
 
         $pedidoId = $this->getRecord()->id;
 
-        PedidoProducto::where('pedido_id', $pedidoId)->delete();
+        // delete() de Eloquent (no query builder) para que el evento "deleted"
+        // reponga el stock de los productos que salen de este pedido.
+        PedidoProducto::where('pedido_id', $pedidoId)->get()->each(fn ($pp) => $pp->delete());
 
         foreach ($this->productosPedido as $item) {
             PedidoProducto::create([
@@ -378,7 +380,7 @@ class EditPedido extends EditRecord
     private function guardarProductos(): void
     {
         $pedidoId = $this->getRecord()->id;
-        PedidoProducto::where('pedido_id', $pedidoId)->delete();
+        PedidoProducto::where('pedido_id', $pedidoId)->get()->each(fn ($pp) => $pp->delete());
         foreach ($this->productosPedido as $item) {
             PedidoProducto::create([
                 'pedido_id' => $pedidoId,

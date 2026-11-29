@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\StockService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -29,6 +30,33 @@ class PedidoProducto extends Model
             'subtotal' => 'decimal:2',
             'mitades' => 'array',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        // Al entrar un producto a un pedido se descuenta su stock (los
+        // productos sin control de stock — stock NULL — no se tocan).
+        static::created(function (self $pp) {
+            $producto = $pp->producto;
+            if ($producto) {
+                StockService::descontar($producto, (int) $pp->cantidad);
+            }
+        });
+
+        // Al salir un producto de un pedido (borrado o edición) se repone.
+        // Si el pedido ya está cancelado, la cancelación ya repuso el stock
+        // (hook de Pedido), así que aquí se salta para no duplicar.
+        static::deleted(function (self $pp) {
+            $pedido = $pp->pedido;
+            if ($pedido && $pedido->estado === 'cancelado') {
+                return;
+            }
+
+            $producto = $pp->producto;
+            if ($producto) {
+                StockService::reponer($producto, (int) $pp->cantidad);
+            }
+        });
     }
 
     public function pedido(): BelongsTo

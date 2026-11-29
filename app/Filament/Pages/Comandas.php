@@ -681,7 +681,9 @@ class Comandas extends Page
 
         Punto::where('pedido_id', $pedidoId)->delete();
         Pago::where('pedido_id', $pedidoId)->delete();
-        PedidoProducto::where('pedido_id', $pedidoId)->delete();
+        // delete() de Eloquent (no query builder) para que el evento "deleted"
+        // de PedidoProducto reponga el stock de cada producto.
+        PedidoProducto::where('pedido_id', $pedidoId)->get()->each(fn ($pp) => $pp->delete());
         $pedido->delete();
 
         Notification::make()
