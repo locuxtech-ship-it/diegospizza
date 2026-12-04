@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Productos\Pages;
 
 use App\Filament\Resources\Productos\ProductoResource;
+use Filament\Actions\Action;
 use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ListRecords;
 
@@ -14,6 +15,11 @@ class ListProductos extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
+            Action::make('exportarPdf')
+                ->label('Descargar precios')
+                ->icon('heroicon-o-document-arrow-down')
+                ->color('gray')
+                ->url(route('admin.precios.pdf')),
             CreateAction::make(),
         ];
     }

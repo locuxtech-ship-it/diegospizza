@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\PreciosPdfController;
 use App\Http\Controllers\ReporteExportController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\SeguimientoController;
@@ -119,6 +120,9 @@ Route::get('/api/pedidos/estados-hoy', function () {
 });
 
 Route::get('/admin/reportes/exportar', [ReporteExportController::class, 'exportar'])->name('admin.reportes.exportar');
+
+// PDF con la lista de precios (descargable desde la página de Productos)
+Route::get('/admin/precios/pdf', [PreciosPdfController::class, 'exportar'])->name('admin.precios.pdf');
 
 Route::get('/admin/clientes/exportar', function () {    $user = auth()->user();
     if (!$user || !in_array($user->role, ['admin', 'cajero'])) {
