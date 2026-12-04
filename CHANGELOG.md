@@ -1,5 +1,24 @@
 # Changelog — Diego's Pizza
 
+## [04-12-2026] — Aumento de precios: pizzas +$2.000, adiciones +$1.000 (v4.11)
+
+### Cambio (migración de datos, reversible)
+- **Pizzas**: +$2.000 en las variantes `Personal 26 Cm` y `Mediano 36 Cm` (78 variantes).
+- **Adiciones** (categoría 5): +$1.000 en todas sus variantes (34 variantes).
+- **No se tocó** Bordes (categoría 10) ni otros productos.
+- **Pizza Mitad y Mitad** sube automáticamente $2.000 (su precio = máx. del Mediano 36 Cm de sus 2 sabores, que ya subió).
+
+### Puntos de Restauración
+- Tag: `pre-aumento-precios` (commit `60bd9d4`)
+- Deploy: commit `8dfdbef` · Migración `2026_12_04_000000_aumento_precios_pizzas_adiciones` (con `down()` para revertir)
+
+### Verificado en producción
+- Jamón: Personal $24.000→$26.000, Mediano $36.000→$38.000 ✓
+- Adición Jamón: $7.500→$8.500, $9.000→$10.000 ✓
+- Bordes sin cambios ($10.000/$17.000 y $12.000/$19.000) ✓
+- Conteos intactos (39/39 pizzas, 19/19 personal/mediano) ✓
+- 0 errores en logs ✓
+
 ## [29-11-2026] — Fix crítico: stock UNSIGNED revertía pedidos y no imprimía la comanda (v4.10.3)
 
 ### Bug reportado
