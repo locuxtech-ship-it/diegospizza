@@ -1,5 +1,27 @@
 # Changelog — Diego's Pizza
 
+## [04-12-2026] — Botón "Descargar precios" en PDF (v4.12)
+
+### Necesidad
+Descargar un PDF sencillo con todos los precios desde la página de Productos, con el logo del negocio.
+
+### Cambios
+- Nueva dependencia **`barryvdh/laravel-dompdf ^3.1`** (HTML → PDF).
+- **`PreciosPdfController`**: genera un PDF A4 (vertical) con los productos **agrupados por categoría**, tabla simple (Producto | Tamaño | Precio), y el **logo del negocio** incrustado (ruta física, sin URLs remotas).
+- Vista **`pdf/precios.blade.php`**: cabecera con logo + nombre del negocio + fecha, tabla con colores por categoría, pie con fecha/hora.
+- Ruta **`GET /admin/precios/pdf`** (protegida: solo admin y cajero).
+- Botón **"Descargar precios"** en el header de la página de Productos (`ListProductos::getHeaderActions()`).
+
+### Puntos de Restauración
+- Tag: `pre-pdf-precios` (commit `0f62217`)
+- Deploy: commit `e44392a`
+
+### Verificado en producción
+- dompdf instalado en el contenedor ✓
+- PDF válido (`%PDF`, 933 KB con logo incrustado, 9 categorías) ✓
+- Ruta registrada y protegida (403 sin login) ✓
+- 0 errores en logs ✓
+
 ## [04-12-2026] — Aumento de precios: pizzas +$2.000, adiciones +$1.000 (v4.11)
 
 ### Cambio (migración de datos, reversible)
