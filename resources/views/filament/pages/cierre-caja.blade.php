@@ -83,6 +83,31 @@
             @endif
         </div>
 
+        {{-- Checklist de cierre --}}
+        <div style="background: white; border: 1px solid #e5e7eb; border-radius: 12px; padding: 20px 24px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                <h3 style="margin: 0; font-size: 16px; font-weight: 700; color: #111827;">✅ Checklist de cierre</h3>
+                @php
+                    $completados = 0;
+                    foreach (array_keys($checklistItems) as $k) {
+                        if (!empty($checklist[$k])) { $completados++; }
+                    }
+                    $total = count($checklistItems);
+                    $color = $completados === $total ? '#16a34a' : ($completados > 0 ? '#d97706' : '#9ca3af');
+                @endphp
+                <span style="font-size: 13px; font-weight: 700; color: {{ $color }};">{{ $completados }}/{{ $total }}</span>
+            </div>
+            <p style="margin: 0 0 14px 0; font-size: 13px; color: #6b7280;">Marca cada actividad antes de cerrar la caja.</p>
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+                @foreach($checklistItems as $key => $label)
+                    <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 14px; color: #374151; padding: 8px 12px; border: 1px solid #f3f4f6; border-radius: 8px; background: {{ !empty($checklist[$key]) ? '#f0fdf4' : 'white' }};">
+                        <input type="checkbox" wire:model.live="checklist.{{ $key }}" style="width: 18px; height: 18px; accent-color: #16a34a; flex-shrink: 0;">
+                        <span style="{{ !empty($checklist[$key]) ? 'text-decoration: line-through; color: #6b7280;' : '' }}">{{ $label }}</span>
+                    </label>
+                @endforeach
+            </div>
+        </div>
+
         {{-- Cuadre --}}
         <div style="background: white; border: 1px solid #e5e7eb; border-radius: 12px; padding: 20px 24px;">
             <h3 style="margin: 0 0 16px 0; font-size: 16px; font-weight: 700; color: #111827;">🧮 Cuadre de Efectivo</h3>

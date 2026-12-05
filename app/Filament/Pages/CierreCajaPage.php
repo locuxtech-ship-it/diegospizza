@@ -35,6 +35,17 @@ class CierreCajaPage extends Page
     public string $observaciones = '';
     public bool $esAdmin = false;
 
+    // Checklist de actividades antes de cerrar el negocio
+    public array $checklist = [];
+    public array $checklistItems = [
+        'quesos' => 'Quesos cortados y congelados',
+        'neveras' => 'Neveras cerradas',
+        'bascula' => 'Báscula y máquina de masa limpios',
+        'foto_inventario' => 'Foto de inventario',
+        'foto_gas_agua' => 'Foto de gas y agua cerrada',
+        'ventanas' => 'Ventanas cerradas',
+    ];
+
     // Totals calculated from DB
     public float $totalEfectivo = 0;
     public float $totalTransferencias = 0;
@@ -135,8 +146,30 @@ class CierreCajaPage extends Page
         $this->efectivoEsperado = $this->totalEfectivo - $this->totalGastos;
     }
 
+    public function checklistCompleto(): bool
+    {
+        foreach (array_keys($this->checklistItems) as $key) {
+            if (empty($this->checklist[$key])) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     public function guardarCierre(): void
     {
+        // Al cerrar la caja (efectivoReal != null => estado "cuadrado") se
+        // exige completar el checklist de actividades antes del cierre.
+        if ($this->efectivoReal !== null && !$this->checklistCompleto()) {
+            Notification::make()
+                ->title('Checklist incompleto')
+                ->body('Completa el checklist de cierre antes de cuadrar la caja.')
+                ->warning()
+                ->send();
+            return;
+        }
+
         $hoy = now()->startOfDay();
         $diferencia = $this->efectivoReal !== null ? $this->efectivoReal - $this->efectivoEsperado : 0;
 
