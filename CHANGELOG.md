@@ -1,5 +1,28 @@
 # Changelog — Diego's Pizza
 
+## [04-12-2026] — Checklist de cierre obligatorio y persistido (v4.14)
+
+### Necesidad
+Que la ejecución del checklist sea **obligatoria** para cerrar la caja y quede **constancia** (que no dependa solo de la memoria del cajero).
+
+### Cambios
+- **Migración** `2026_12_04_000001_add_checklist_to_cierres_caja_table`: columna `cierres_caja.checklist` (JSON) para guardar las 6 actividades como constancia.
+- **Modelo `CierreCaja`**: `checklist` en fillable + cast `array`.
+- **`CierreCajaPage`**: carga el checklist guardado al abrir la página y lo **persiste** al guardar. El cierre (`cuadrado`) sigue **bloqueado** hasta marcar las 6 actividades (comportamiento ya presente en v4.13, ahora con registro en BD).
+
+### Resultado
+- El cajero no puede cuadrar la caja sin marcar las 6 actividades.
+- El checklist queda guardado en el registro del cierre (prueba de que se hizo), visible al reabrir la página.
+
+### Puntos de Restauración
+- Tag: `pre-checklist-persist` (commit `607060e`)
+- Deploy: commit `fffa434`
+
+### Verificado en producción
+- Columna `checklist` presente ✓
+- Round-trip JSON: guarda y lee las 6 como array, completas ✓
+- 0 errores en logs ✓
+
 ## [04-12-2026] — Checklist de cierre antes de cuadrar la caja (v4.13)
 
 ### Necesidad
