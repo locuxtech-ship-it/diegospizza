@@ -1,5 +1,30 @@
 # Changelog — Diego's Pizza
 
+## [04-12-2026] — Checklist de cierre antes de cuadrar la caja (v4.13)
+
+### Necesidad
+Al final de la jornada, antes de cerrar la caja, que al cajero le aparezca un checklist con las actividades de cierre del negocio (recordatorio).
+
+### Cambios
+- Nueva sección **"✅ Checklist de cierre"** en la página Cierre de Caja, con 6 actividades:
+  1. Quesos cortados y congelados
+  2. Neveras cerradas
+  3. Báscula y máquina de masa limpios
+  4. Foto de inventario
+  5. Foto de gas y agua cerrada
+  6. Ventanas cerradas
+- **Bloquea el cierre** (cuadrar la caja, `efectivoReal != null`): si no están las 6 marcadas, muestra un aviso "Checklist incompleto" y no guarda.
+- Contador de progreso **X/6** con color (gris → ámbar → verde) e ítems tachados al marcarlos.
+
+### Puntos de Restauración
+- Tag: `pre-checklist-cierre` (commit `44e3f6e`)
+- Deploy: commit `acc87db`
+
+### Verificado en producción
+- Lógica `checklistCompleto()`: vacío/parcial → bloquea, completo → permite ✓
+- Panel y ruta de cierre cargan (login 200, cierre-caja 302 sin sesión) ✓
+- 0 errores en logs ✓
+
 ## [04-12-2026] — Botón "Descargar precios" en PDF (v4.12)
 
 ### Necesidad
