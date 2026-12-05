@@ -13,7 +13,7 @@ class CierreCaja extends Model
     protected $fillable = [
         'fecha', 'user_id', 'total_efectivo', 'total_transferencias', 'total_tarjeta',
         'total_ventas', 'total_gastos', 'efectivo_esperado', 'efectivo_real',
-        'diferencia', 'observaciones', 'estado',
+        'diferencia', 'observaciones', 'checklist', 'estado',
     ];
 
     protected function casts(): array
@@ -28,6 +28,7 @@ class CierreCaja extends Model
             'efectivo_esperado' => 'decimal:2',
             'efectivo_real' => 'decimal:2',
             'diferencia' => 'decimal:2',
+            'checklist' => 'array',
         ];
     }
 

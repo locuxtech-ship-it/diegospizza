@@ -90,10 +90,12 @@ class CierreCajaPage extends Page
             $this->efectivoReal = $this->cierre->efectivo_real ? (float) $this->cierre->efectivo_real : null;
             $this->observaciones = $this->cierre->observaciones ?? '';
             $this->gastos = $this->cierre->gastos->toArray();
+            $this->checklist = $this->cierre->checklist ?? [];
         } else {
             $this->efectivoReal = null;
             $this->observaciones = '';
             $this->gastos = [];
+            $this->checklist = [];
             $this->totalGastos = 0;
         }
 
@@ -186,6 +188,7 @@ class CierreCajaPage extends Page
                 'efectivo_real' => $this->efectivoReal,
                 'diferencia' => $diferencia,
                 'observaciones' => $this->observaciones,
+                'checklist' => $this->checklist,
                 'estado' => $this->efectivoReal !== null ? 'cuadrado' : 'abierto',
             ]
         );
